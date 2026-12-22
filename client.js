@@ -104,6 +104,34 @@ window.__ModuleLoader__.load({
       }
 
       /*
+       * 右键菜单的锚点（DSH Menu 的 anchorPoint 分支）：
+       *   <span style="position:fixed;left:<clientX>;top:<clientY>;width:0;height:0;
+       *                anchor-name:--dsh-menu-trigger-…">
+       * 这个 span 在 #root 的缩放子树里，left/top 是视口像素，会被 zoom 再乘一次，
+       * 菜单就出现在点击点的 (zoom ×) 位置。这里记住 React 写的原始值，把
+       * left/top 除以缩放倍数；React 重写后会自动按新值重新换算。
+       */
+      const menuAnchorState = new Map()
+      const syncMenuAnchors = () => {
+        const scale = level()
+        for (const el of document.querySelectorAll('#root span[style*="anchor-name"]')) {
+          const st = el.style
+          if (st.position !== 'fixed' || st.left === '' || st.top === '') continue
+          let state = menuAnchorState.get(el)
+          if (state === undefined || state.appliedLeft !== st.left || state.appliedTop !== st.top) {
+            state = { rawLeft: st.left, rawTop: st.top, appliedLeft: st.left, appliedTop: st.top }
+            menuAnchorState.set(el, state)
+          }
+          const wantLeft = scale === 1 ? state.rawLeft : `${parseFloat(state.rawLeft) / scale}px`
+          const wantTop = scale === 1 ? state.rawTop : `${parseFloat(state.rawTop) / scale}px`
+          if (st.left !== wantLeft) st.left = wantLeft
+          if (st.top !== wantTop) st.top = wantTop
+          state.appliedLeft = st.left
+          state.appliedTop = st.top
+        }
+      }
+
+      /*
        * 档位提示：挂在 document.body 上（不在 #root 缩放子树里），所以它本身
        * 始终是 100%，不会被自己的缩放放大；位置也走视觉坐标，和菜单一致。
        */
@@ -237,16 +265,25 @@ window.__ModuleLoader__.load({
 
         markFrame()
         scheduleSurfaces()
+        syncMenuAnchors()
         const observer = new MutationObserver(() => {
           markFrame()
           scheduleSurfaces()
+          syncMenuAnchors()
         })
-        observer.observe(document.getElementById('root') ?? document.body, { childList: true, subtree: true })
+        observer.observe(document.getElementById('root') ?? document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] })
         observer.observe(document.body, { childList: true, subtree: true })
 
         return () => {
           observer.disconnect()
           clearTimeout(surfaceTimer)
+          for (const [el, state] of menuAnchorState) {
+            if (el.style.left === state.appliedLeft && el.style.top === state.appliedTop) {
+              el.style.left = state.rawLeft
+              el.style.top = state.rawTop
+            }
+          }
+          menuAnchorState.clear()
           if (Element.prototype.getBoundingClientRect === shimmedRect) {
             Element.prototype.getBoundingClientRect = nativeRect
           }
@@ -274,6 +311,7 @@ window.__ModuleLoader__.load({
           /* keep the in-memory level when storage is unavailable */
         }
         paint()
+        syncMenuAnchors()
         showToast(Math.round(level() * 100), index === last)
       }
 

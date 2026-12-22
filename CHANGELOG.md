@@ -3,6 +3,12 @@
 All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.1] - 2026-12-22
+
+### Fixed
+
+- Right-click context menus no longer appear off-target when the interface is zoomed. DSH places the context-menu anchor as a `position: fixed` span using viewport pointer coordinates inside the zoomed `#root`; those coordinates were multiplied by the zoom factor a second time. The plugin now divides the anchor's `left`/`top` by the zoom level (and re-applies when the level changes).
+
 ## [0.1.0] - 2026-11-26
 
 First public release.
@@ -27,3 +33,5 @@ First public release.
 - Effective viewport width drops as the level rises, so at **130% or more** (on a 1280 px-wide window) DSH's own responsive breakpoint auto-collapses the left sidebar into its icon rail.
 
 [0.1.0]: https://github.com/BGMer7/dsh-desktop-ui-zoom/releases/tag/v0.1.0
+
+[0.1.1]: https://github.com/BGMer7/dsh-desktop-ui-zoom/releases/tag/v0.1.1

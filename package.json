@@ -1,6 +1,6 @@
 {
   "name": "dsh-desktop-ui-zoom",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "MIT",
   "author": "BGMer7",
   "description": "Restore whole-interface zoom in the DeepSeek Harness desktop window: Cmd+Option+= / - / 0 scales the app root, text, icons, and layout together.",
