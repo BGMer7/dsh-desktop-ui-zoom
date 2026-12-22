@@ -63,12 +63,12 @@
       },
       "versions": [
         {
-          "version": "0.1.0",
-          "publishTimestamp": 1795679665,
+          "version": "0.1.1",
+          "publishTimestamp": 1797928466,
           "source": {
             "type": "git",
             "url": "https://github.com/BGMer7/dsh-desktop-ui-zoom",
-            "commit": "f606cd0067ed47f3ed78b66df187cd298f802c89"
+            "commit": "665dffde68be8e360a2b59d51edd995076bf84f4"
           },
           "engines": {
             "dsh": ">=0.2.0-rc.1"
